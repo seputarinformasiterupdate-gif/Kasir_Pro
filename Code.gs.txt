@@ -1,0 +1,131 @@
+// Konfigurasi dasar untuk Google Apps Script Web App
+const SCRIPT_PROP = PropertiesService.getScriptProperties();
+
+/**
+ * Fungsi doGet: Menangani permintaan GET (Membaca data)
+ * Contoh: Mengambil daftar produk dari Google Sheets
+ */
+function doGet(e) {
+  return handleResponse(e, () => {
+    // Membaca parameter action dari URL (misal: ?action=getProducts)
+    const action = e.parameter.action;
+    
+    if (action === 'getProducts') {
+      return getProducts();
+    }
+    
+    return {
+      "status": "success", 
+      "message": "API POS Cafe Emerald Berjalan dengan Baik"
+    };
+  });
+}
+
+/**
+ * Fungsi doPost: Menangani permintaan POST (Menyimpan data)
+ * Contoh: Menyimpan transaksi baru ke Google Sheets
+ */
+function doPost(e) {
+  return handleResponse(e, () => {
+    // Membaca data JSON yang dikirim dari aplikasi React
+    const payload = JSON.parse(e.postData.contents);
+    const action = payload.action;
+
+    if (action === 'saveTransaction') {
+      return saveTransaction(payload.data);
+    }
+    
+    if (action === 'saveProduct') {
+      return saveProduct(payload.data);
+    }
+
+    return {"status": "error", "message": "Action tidak ditemukan"};
+  });
+}
+
+/**
+ * Fungsi untuk menyimpan transaksi ke sheet 'Transactions'
+ */
+function saveTransaction(data) {
+  const doc = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = doc.getSheetByName('Transactions');
+  
+  // Jika sheet belum ada, buat otomatis beserta headernya
+  if (!sheet) {
+    sheet = doc.insertSheet('Transactions');
+    sheet.appendRow(['ID Transaksi', 'Tanggal', 'Waktu', 'Kasir', 'Total Pendapatan', 'Metode Pembayaran', 'Rincian Pesanan']);
+    // Memberikan style tebal pada header
+    sheet.getRange("A1:G1").setFontWeight("bold");
+  }
+
+  // Menggabungkan array produk pesanan menjadi 1 teks string
+  // Contoh: "Espresso (2x), Brownies (1x)"
+  const itemsString = data.items.map(item => `${item.name} (${item.quantity}x)`).join(', ');
+
+  // Menyiapkan tanggal dan waktu
+  const dateObj = new Date(data.date);
+  const dateOnly = Utilities.formatDate(dateObj, Session.getScriptTimeZone(), "yyyy-MM-dd");
+  const timeOnly = Utilities.formatDate(dateObj, Session.getScriptTimeZone(), "HH:mm:ss");
+
+  // Menambahkan baris baru ke paling bawah Google Sheets
+  sheet.appendRow([
+    data.id,
+    dateOnly,
+    timeOnly,
+    data.cashier,
+    data.total,
+    data.method,
+    itemsString
+  ]);
+
+  return {"status": "success", "message": "Transaksi berhasil disimpan ke Google Sheets"};
+}
+
+/**
+ * Fungsi untuk mengambil daftar produk dari sheet 'Products'
+ */
+function getProducts() {
+  const doc = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = doc.getSheetByName('Products');
+  
+  // Jika sheet tidak ada, kembalikan array kosong
+  if (!sheet) return [];
+
+  // Mengambil seluruh data yang ada isinya di sheet tersebut
+  const data = sheet.getDataRange().getValues();
+  if (data.length <= 1) return []; // Hanya header, tidak ada data
+
+  const headers = data[0]; // Baris pertama dianggap sebagai header (id, name, category, price, image)
+  const products = [];
+
+  // Looping dari baris ke-2 (index 1) sampai akhir
+  for (let i = 1; i < data.length; i++) {
+    const row = data[i];
+    const product = {};
+    for (let j = 0; j < headers.length; j++) {
+      product[headers[j]] = row[j];
+    }
+    products.push(product);
+  }
+
+  return products;
+}
+
+/**
+ * Fungsi Helper (Pembantu) untuk memformat respon menjadi JSON 
+ * (Penting agar React bisa membaca balasannya)
+ */
+function handleResponse(e, callback) {
+  try {
+    const result = callback();
+    // Mengubah hasil object menjadi string JSON dan mengembalikan sebagai output API
+    return ContentService
+      .createTextOutput(JSON.stringify(result))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (error) {
+    // Jika ada error pada script
+    return ContentService
+      .createTextOutput(JSON.stringify({"status": "error", "message": error.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}

@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlexaShop - Dropship & Affiliate</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Custom Animations */
+    .fade-in { animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .hidden-view { display: none !important; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 font-sans">
+
+  <!-- NAVBAR -->
+  <nav class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <!-- Logo -->
+        <div class="flex-shrink-0 flex items-center cursor-pointer" onclick="navigate('store')">
+          <i data-lucide="shopping-bag" class="h-8 w-8 text-blue-600"></i>
+          <span class="ml-2 text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">
+            AlexaShop
+          </span>
+        </div>
+
+        <!-- Menu Desktop -->
+        <div class="hidden md:flex items-center space-x-6">
+          <div id="nav-user-area">
+            <!-- Akan dirender oleh JS -->
+            <button onclick="navigate('login')" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-full font-medium hover:opacity-90 transition shadow-md">
+              Masuk / Daftar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN APP CONTAINER -->
+  <div id="app" class="min-h-[85vh]">
+
+    <!-- ================= VIEW: STORE ================= -->
+    <div id="view-store" class="view-section fade-in">
+      <div class="relative bg-gradient-to-r from-blue-600 to-purple-700 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+          <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Mulai Bisnis Tanpa Modal.<br><span class="text-yellow-300">Raih Komisi Jutaan!</span></h1>
+          <p class="text-lg text-blue-100 max-w-2xl mx-auto mb-8">Gabung sebagai Dropshipper atau Affiliate di AlexaShop. Bagikan link, dapatkan penjualan, komisi langsung masuk saldo Anda.</p>
+          <button onclick="navigate('login')" class="bg-white text-blue-700 px-8 py-3 rounded-full font-bold shadow-lg hover:bg-gray-50 transition">Masuk ke Dashboard</button>
+        </div>
+      </div>
+      <div class="max-w-7xl mx-auto px-4 py-12 text-center">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">Produk Siap Jual</h2>
+        <p class="text-gray-500 mb-8">Untuk simulasi UI Dashboard, silakan klik tombol Masuk / Daftar di atas.</p>
+      </div>
+    </div>
+
+    <!-- ================= VIEW: LOGIN & REGISTER ================= -->
+    <div id="view-login" class="view-section hidden-view fade-in flex items-center justify-center py-12">
+      <div class="max-w-md w-full bg-white p-8 rounded-2xl shadow-xl border">
+        
+        <!-- Tabs Auth -->
+        <div class="flex border-b mb-6">
+          <button id="tab-login-btn" onclick="toggleAuthMode('login')" class="flex-1 py-3 text-center font-bold text-blue-600 border-b-2 border-blue-600 transition">Masuk</button>
+          <button id="tab-register-btn" onclick="toggleAuthMode('register')" class="flex-1 py-3 text-center font-medium text-gray-500 hover:text-blue-600 transition">Daftar</button>
+        </div>
+
+        <!-- FORM LOGIN -->
+        <div id="form-login" class="space-y-4 fade-in">
+          <div class="text-center mb-6">
+            <h2 class="text-2xl font-extrabold text-gray-900">Selamat Datang</h2>
+            <p class="text-sm text-gray-500">Masuk ke akun AlexaShop Anda</p>
+          </div>
+          <input type="email" placeholder="Alamat Email" class="w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-600 outline-none" />
+          <input type="password" placeholder="Password" class="w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-600 outline-none" />
+          <button onclick="alert('Silakan gunakan Dev Mode di bawah untuk simulasi login instan.')" class="w-full py-3 px-4 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-md">Masuk</button>
+        </div>
+
+        <!-- FORM REGISTER (OTP EMAIL) -->
+        <div id="form-register" class="space-y-4 hidden-view fade-in">
+          <div class="text-center mb-6">
+            <h2 class="text-2xl font-extrabold text-gray-900">Buat Akun</h2>
+            <p class="text-sm text-gray-500">Daftar menggunakan Email dan OTP</p>
+          </div>
+          
+          <!-- Step 1: Input Email -->
+          <div id="register-step-1" class="space-y-4 fade-in">
+            <select id="reg-role" class="w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-600 outline-none bg-white">
+              <option value="member">Daftar sebagai Member / Affiliate</option>
+              <option value="seller">Daftar sebagai Seller (Buka Toko)</option>
+            </select>
+            <input type="email" id="reg-email" placeholder="Masukkan Alamat Email" class="w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-600 outline-none" />
+            <button onclick="sendOTP(this)" class="w-full py-3 px-4 rounded-xl font-bold text-blue-600 border-2 border-blue-600 hover:bg-blue-50 transition">Kirim Kode OTP</button>
+          </div>
+
+          <!-- Step 2: Input OTP & Password -->
+          <div id="register-step-2" class="space-y-4 hidden-view fade-in">
+            <div class="bg-blue-50 p-3 rounded-lg text-sm text-blue-800 text-center border border-blue-100">
+              Kode OTP 6-digit telah dikirim ke <br><span id="lbl-reg-email" class="font-bold"></span>
+            </div>
+            <input type="text" id="reg-otp" placeholder="Kode OTP (Simulasi: 123456)" class="w-full px-4 py-3 rounded-xl border text-center text-2xl tracking-[0.5em] font-mono focus:ring-2 focus:ring-blue-600 outline-none" maxlength="6" />
+            <input type="text" id="reg-name" placeholder="Nama Lengkap / Nama Toko" class="w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-600 outline-none" />
+            <input type="password" id="reg-password" placeholder="Buat Password Baru" class="w-full px-4 py-3 rounded-xl border focus:ring-2 focus:ring-blue-600 outline-none" />
+            <button onclick="verifyOTPAndRegister()" class="w-full py-3 px-4 rounded-xl font-bold text-white bg-green-600 hover:bg-green-700 shadow-md transition">Verifikasi & Daftar</button>
+            <button onclick="resetRegister()" class="w-full py-2 px-4 text-sm font-medium text-gray-500 hover:text-gray-800">Batal / Kembali</button>
+          </div>
+        </div>
+
+        <!-- FITUR AWAL DIPERTAHANKAN (DEV MODE) -->
+        <div class="mt-8 pt-6 border-t border-dashed border-gray-300">
+          <p class="text-xs text-gray-400 text-center mb-3 font-semibold uppercase tracking-wider">Dev Mode: Quick Login</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="doLogin('admin')" class="w-full py-2 px-2 rounded-lg text-xs font-bold text-white bg-gray-900 hover:bg-gray-800">Admin</button>
+            <button onclick="doLogin('seller')" class="w-full py-2 px-2 rounded-lg text-xs font-bold text-white bg-purple-600 hover:bg-purple-700">Seller</button>
+            <button onclick="doLogin('member')" class="w-full py-2 px-2 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-700">Member</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= VIEW: SELLER DASHBOARD ================= -->
+    <div id="view-seller" class="view-section hidden-view fade-in flex min-h-[85vh]">
+      <!-- Sidebar -->
+      <aside class="w-64 bg-white border-r hidden md:block">
+        <div class="p-6 border-b">
+          <h2 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">Seller Center</h2>
+          <p class="text-sm text-gray-500" id="seller-name">Welcome, TokoA</p>
+        </div>
+        <nav class="p-4 space-y-1">
+          <button onclick="switchTab('seller', 'ringkasan')" id="btn-seller-ringkasan" class="w-full text-left flex items-center px-4 py-3 text-sm font-medium rounded-lg bg-blue-50 text-blue-700 seller-tab-btn"><i data-lucide="home" class="mr-3 h-5 w-5"></i> Ringkasan</button>
+          <button onclick="switchTab('seller', 'produk')" id="btn-seller-produk" class="w-full text-left flex items-center px-4 py-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 seller-tab-btn"><i data-lucide="package" class="mr-3 h-5 w-5"></i> Produk Saya</button>
+          <button onclick="switchTab('seller', 'pesanan')" id="btn-seller-pesanan" class="w-full text-left flex items-center px-4 py-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 seller-tab-btn"><i data-lucide="shopping-bag" class="mr-3 h-5 w-5"></i> Pesanan Masuk</button>
+          <button onclick="switchTab('seller', 'keuangan')" id="btn-seller-keuangan" class="w-full text-left flex items-center px-4 py-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 seller-tab-btn"><i data-lucide="dollar-sign" class="mr-3 h-5 w-5"></i> Keuangan</button>
+        </nav>
+      </aside>
+      <!-- Content -->
+      <main class="flex-1 p-8 overflow-y-auto">
+        <!-- Tab: Ringkasan -->
+        <div id="tab-seller-ringkasan" class="seller-tab-content fade-in">
+          <h1 class="text-2xl font-bold text-gray-900 mb-6">Ringkasan Toko</h1>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+            <div class="bg-blue-600 text-white p-6 rounded-xl shadow-md">
+              <p class="text-blue-100 text-sm">Saldo Penjualan</p>
+              <h3 class="text-3xl font-bold mt-1">Rp 4.500.000</h3>
+              <button class="mt-4 bg-white text-blue-600 px-4 py-2 rounded-lg text-sm font-bold w-full">Tarik Dana</button>
+            </div>
+            <div class="bg-white p-6 rounded-xl border">
+              <p class="text-sm text-gray-500">Pesanan Perlu Dikirim</p><h3 class="text-3xl font-bold mt-1">12</h3>
+            </div>
+            <div class="bg-white p-6 rounded-xl border">
+              <p class="text-sm text-gray-500">Total Produk Aktif</p><h3 class="text-3xl font-bold mt-1">45</h3>
+            </div>
+          </div>
+        </div>
+        <!-- Tab: Produk -->
+        <div id="tab-seller-produk" class="seller-tab-content hidden-view fade-in">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-bold text-xl">Daftar Produk</h3>
+            <button class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium">Tambah Produk</button>
+          </div>
+          <div class="bg-white border rounded-xl shadow-sm p-6 text-center text-gray-500">Tabel manajemen produk akan muncul di sini.</div>
+        </div>
+        <!-- Tab: Pesanan -->
+        <div id="tab-seller-pesanan" class="seller-tab-content hidden-view fade-in">
+          <h3 class="font-bold text-xl mb-4">Pesanan Masuk</h3>
+          <div class="bg-white border rounded-xl shadow-sm p-12 text-center">
+            <i data-lucide="shopping-bag" class="mx-auto h-16 w-16 text-gray-300 mb-4"></i>
+            <p class="text-gray-500">Anda memiliki 12 pesanan yang menunggu untuk diproses.</p>
+          </div>
+        </div>
+        <!-- Tab: Keuangan -->
+        <div id="tab-seller-keuangan" class="seller-tab-content hidden-view fade-in">
+          <h3 class="font-bold text-xl mb-4">Riwayat Penarikan Dana</h3>
+          <div class="bg-white border rounded-xl shadow-sm p-6">
+            <div class="flex justify-between items-center pb-4 border-b">
+              <div><p class="font-semibold">Tarik ke BCA (***899)</p><p class="text-xs text-gray-500">12 Mei 2026</p></div>
+              <div class="text-right"><p class="font-bold text-red-500">- Rp 2.000.000</p><span class="text-xs text-green-600 bg-green-100 px-2 py-1 rounded">Berhasil</span></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ================= VIEW: MEMBER DASHBOARD ================= -->
+    <div id="view-member" class="view-section hidden-view fade-in flex min-h-[85vh]">
+       <aside class="w-64 bg-white border-r hidden md:block">
+        <div class="p-6 border-b">
+          <h2 class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">Affiliate Center</h2>
+          <p class="text-sm text-gray-500" id="member-name">Welcome, Budi</p>
+        </div>
+        <nav class="p-4 space-y-1">
+          <button onclick="switchTab('member', 'dashboard')" id="btn-member-dashboard" class="w-full text-left flex items-center px-4 py-3 text-sm font-medium rounded-lg bg-blue-50 text-blue-700 member-tab-btn"><i data-lucide="home" class="mr-3 h-5 w-5"></i> Dashboard</button>
+          <button onclick="switchTab('member', 'link')" id="btn-member-link" class="w-full text-left flex items-center px-4 py-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 member-tab-btn"><i data-lucide="link" class="mr-3 h-5 w-5"></i> Link Affiliate</button>
+          <button onclick="switchTab('member', 'dropship')" id="btn-member-dropship" class="w-full text-left flex items-center px-4 py-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-50 member-tab-btn"><i data-lucide="package" class="mr-3 h-5 w-5"></i> Katalog Dropship</button>
+        </nav>
+      </aside>
+      <main class="flex-1 p-8 overflow-y-auto">
+        <!-- Tab: Dashboard -->
+        <div id="tab-member-dashboard" class="member-tab-content fade-in">
+          <h1 class="text-2xl font-bold mb-6">Ringkasan Affiliate</h1>
+          <div class="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-8 rounded-2xl shadow-lg mb-8 max-w-md">
+            <p class="text-purple-100 text-sm font-medium">Total Saldo Komisi</p>
+            <h3 class="text-4xl font-extrabold mt-2 mb-4">Rp 1.250.000</h3>
+            <button class="bg-white text-purple-600 px-4 py-2 rounded-lg text-sm font-bold shadow">Tarik ke Rekening</button>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border max-w-md">
+            <h3 class="font-bold text-gray-800 mb-2">Link Referral Utama Anda</h3>
+            <div class="flex bg-gray-50 border rounded-lg p-1">
+              <input type="text" readonly value="https://alexashop.id/ref/budi99" class="bg-transparent flex-1 px-3 text-sm outline-none" />
+              <button onclick="alert('Link disalin!')" class="bg-blue-600 text-white p-2 rounded text-sm font-medium">Copy</button>
+            </div>
+          </div>
+        </div>
+        <!-- Tab: Link -->
+        <div id="tab-member-link" class="member-tab-content hidden-view fade-in">
+          <div class="bg-white p-12 text-center rounded-xl border"><i data-lucide="link" class="mx-auto h-16 w-16 text-gray-300 mb-4"></i><h3 class="text-xl font-bold">Generator Link Khusus</h3></div>
+        </div>
+        <!-- Tab: Dropship -->
+        <div id="tab-member-dropship" class="member-tab-content hidden-view fade-in">
+           <div class="bg-white p-12 text-center rounded-xl border"><i data-lucide="package" class="mx-auto h-16 w-16 text-gray-300 mb-4"></i><h3 class="text-xl font-bold">Katalog Produk Dropship</h3><p>Pilih produk untuk di-share atau order manual atas nama pelanggan.</p></div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ================= VIEW: ADMIN DASHBOARD ================= -->
+    <div id="view-admin" class="view-section hidden-view fade-in flex min-h-[85vh]">
+       <!-- Sidebar & Tabs logic bisa diimplementasikan serupa dengan Seller & Member -->
+       <aside class="w-64 bg-white border-r hidden md:block">
+        <div class="p-6 border-b"><h2 class="text-xl font-bold text-blue-600">Admin Panel</h2></div>
+        <nav class="p-4"><button class="w-full text-left px-4 py-3 bg-blue-50 text-blue-700 font-medium rounded-lg">Dashboard Utama</button></nav>
+       </aside>
+       <main class="flex-1 p-8"><h1 class="text-2xl font-bold mb-4">Statistik Super Admin</h1><div class="bg-white p-6 border rounded-xl shadow-sm"><p class="text-gray-500">Total Pendapatan: Rp 124.500.000</p></div></main>
+    </div>
+
+  </div> <!-- End App -->
+
+  <!-- JavaScript Logic -->
+  <script>
+    let currentUser = null;
+
+    // Inisialisasi ikon Lucide
+    lucide.createIcons();
+
+    // Fungsi Navigasi Halaman Utama (Store, Login, Dashboard)
+    function navigate(viewName) {
+      // Sembunyikan semua view
+      document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden-view'));
+      
+      if(viewName === 'dashboard' && currentUser) {
+        document.getElementById('view-' + currentUser.role).classList.remove('hidden-view');
+      } else {
+        document.getElementById('view-' + viewName).classList.remove('hidden-view');
+      }
+    }
+
+    // Fungsi update UI Navbar berdasarkan state User
+    function updateNavbar() {
+      const navArea = document.getElementById('nav-user-area');
+      if (currentUser) {
+        navArea.innerHTML = `
+          <div class="flex items-center space-x-4">
+            <button onclick="navigate('dashboard')" class="text-sm font-medium text-gray-700 hover:text-blue-600">Dashboard (${currentUser.name})</button>
+            <button onclick="doLogout()" class="text-red-500 hover:text-red-700"><i data-lucide="log-out" class="h-5 w-5"></i></button>
+          </div>
+        `;
+      } else {
+        navArea.innerHTML = `<button onclick="navigate('login')" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-full font-medium hover:opacity-90">Masuk / Daftar</button>`;
+      }
+      lucide.createIcons();
+    }
+
+    // --- FITUR BARU: LOGIC PENDAFTARAN & OTP ---
+    let currentRegEmail = "";
+
+    function toggleAuthMode(mode) {
+      const loginBtn = document.getElementById('tab-login-btn');
+      const regBtn = document.getElementById('tab-register-btn');
+      const formLogin = document.getElementById('form-login');
+      const formReg = document.getElementById('form-register');
+
+      if (mode === 'login') {
+        loginBtn.className = "flex-1 py-3 text-center font-bold text-blue-600 border-b-2 border-blue-600 transition";
+        regBtn.className = "flex-1 py-3 text-center font-medium text-gray-500 hover:text-blue-600 transition";
+        formLogin.classList.remove('hidden-view');
+        formReg.classList.add('hidden-view');
+      } else {
+        regBtn.className = "flex-1 py-3 text-center font-bold text-blue-600 border-b-2 border-blue-600 transition";
+        loginBtn.className = "flex-1 py-3 text-center font-medium text-gray-500 hover:text-blue-600 transition";
+        formReg.classList.remove('hidden-view');
+        formLogin.classList.add('hidden-view');
+        resetRegister();
+      }
+    }
+
+    function sendOTP(btnElement) {
+      const emailInput = document.getElementById('reg-email').value;
+      if (!emailInput || !emailInput.includes('@')) {
+        alert("Silakan masukkan alamat email yang valid!");
+        return;
+      }
+      
+      currentRegEmail = emailInput;
+      document.getElementById('lbl-reg-email').innerText = currentRegEmail;
+      
+      // Efek Loading
+      const originalText = btnElement.innerText;
+      btnElement.innerText = "Mengirim OTP...";
+      btnElement.disabled = true;
+
+      // Simulasi delay pengiriman email/OTP
+      setTimeout(() => {
+        alert("SIMULASI SISTEM:\nKode OTP 123456 telah berhasil dikirim ke email " + currentRegEmail);
+        document.getElementById('register-step-1').classList.add('hidden-view');
+        document.getElementById('register-step-2').classList.remove('hidden-view');
+        
+        btnElement.innerText = originalText;
+        btnElement.disabled = false;
+      }, 1200);
+    }
+
+    function verifyOTPAndRegister() {
+      const otp = document.getElementById('reg-otp').value;
+      const name = document.getElementById('reg-name').value;
+      const role = document.getElementById('reg-role').value;
+      
+      if (otp !== '123456') {
+        alert("Kode OTP salah! (Gunakan 123456 untuk keperluan simulasi)");
+        return;
+      }
+      if (!name) {
+        alert("Harap masukkan nama lengkap Anda.");
+        return;
+      }
+
+      // Simulasi sukses mendaftar dan langsung masuk (Login)
+      alert("Verifikasi Berhasil!\nAkun " + name + " berhasil dibuat. Mengalihkan ke Dashboard...");
+      
+      // Auto-login dengan data registrasi baru
+      currentUser = {
+        role: role,
+        name: name,
+        email: currentRegEmail
+      };
+      
+      if(document.getElementById(currentUser.role + '-name')) {
+        document.getElementById(currentUser.role + '-name').innerText = 'Welcome, ' + currentUser.name;
+      }
+      updateNavbar();
+      navigate('dashboard');
+      
+      // Bersihkan Form untuk penggunaan berikutnya
+      resetRegister();
+      document.getElementById('reg-email').value = "";
+      document.getElementById('reg-otp').value = "";
+      document.getElementById('reg-name').value = "";
+      document.getElementById('reg-password').value = "";
+      toggleAuthMode('login');
+    }
+
+    function resetRegister() {
+      document.getElementById('register-step-1').classList.remove('hidden-view');
+      document.getElementById('register-step-2').classList.add('hidden-view');
+    }
+    // --- AKHIR FITUR PENDAFTARAN ---
+
+    // Mockup Fungsi Login Google Apps Script
+    function doLogin(role) {
+      // Menyiapkan mock google.script.run jika dijalankan secara lokal/di luar GAS
+      const gasAPI = typeof google !== 'undefined' && google.script ? google.script.run : {
+        withSuccessHandler: function(callback) {
+          return {
+            processLogin: function(r) {
+              setTimeout(() => {
+                let res = { success: false };
+                if(r === 'admin') res = { success: true, user: { role: 'admin', name: 'Super Admin' } };
+                if(r === 'seller') res = { success: true, user: { role: 'seller', name: 'TokoA' } };
+                if(r === 'member') res = { success: true, user: { role: 'member', name: 'Budi (Affiliate)' } };
+                callback(res);
+              }, 500);
+            }
+          }
+        }
+      };
+
+      // Panggil backend
+      gasAPI.withSuccessHandler(function(response) {
+        if(response.success) {
+          currentUser = response.user;
+          // Update label nama di sidebar
+          if(document.getElementById(currentUser.role + '-name')) {
+            document.getElementById(currentUser.role + '-name').innerText = 'Welcome, ' + currentUser.name;
+          }
+          updateNavbar();
+          navigate('dashboard');
+        } else {
+          alert('Login gagal: ' + response.message);
+        }
+      }).processLogin(role);
+    }
+
+    function doLogout() {
+      currentUser = null;
+      updateNavbar();
+      navigate('store');
+    }
+
+    // Fungsi Switch Tab dalam Dashboard
+    function switchTab(role, tabName) {
+      // 1. Reset class semua tombol tab di role tersebut
+      document.querySelectorAll(`.${role}-tab-btn`).forEach(btn => {
+        btn.classList.remove('bg-blue-50', 'text-blue-700');
+        btn.classList.add('text-gray-600');
+      });
+      
+      // 2. Set class tombol yang aktif
+      const activeBtn = document.getElementById(`btn-${role}-${tabName}`);
+      if(activeBtn) {
+        activeBtn.classList.remove('text-gray-600');
+        activeBtn.classList.add('bg-blue-50', 'text-blue-700');
+      }
+
+      // 3. Sembunyikan semua konten tab di role tersebut
+      document.querySelectorAll(`.${role}-tab-content`).forEach(content => {
+        content.classList.add('hidden-view');
+      });
+
+      // 4. Tampilkan tab yang dipilih
+      const activeTab = document.getElementById(`tab-${role}-${tabName}`);
+      if(activeTab) {
+        activeTab.classList.remove('hidden-view');
+      }
+    }
+
+  </script>
+</body>
+</html>
